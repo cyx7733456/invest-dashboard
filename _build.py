@@ -1293,7 +1293,7 @@ for i, r in enumerate(OP_TOP3):
     ind = im_latest.get(str(r.get("代码") or ""))
     ind_s = html.escape(ind) if ind else '<span class="dim">未上报</span>'
     op_top3_html += f"""<div class="card"><span class="lab">{i+1}. {html.escape(r.get('名称') or '')}（{_code}）· {ind_s}</span>
-<b class="up">买入（行业共识≥2组）</b> <span class="gbadge">{html.escape(str(r.get('组') or ''))}</span>
+<b class="up">买入意向（共识≥2组 · 未成交）</b> <span class="gbadge">{html.escape(str(r.get('组') or ''))}</span>
 <span class="dim">共识 {html.escape(r.get('共识票数') or '—')}/5 组</span><br>
 <span class="dim">触发价 {html.escape(r.get('买入参考价/触发价') or '—')}（{html.escape(r.get('价格口径') or '—')}）｜ 止损触发线 {html.escape(r.get('止损价/锚') or '—')} ｜ 止盈 {html.escape(r.get('止盈价/锚') or '—')}</span><br>
 <span class="dim">有效期 {html.escape(r.get('有效期(天)') or '—')} 天 ｜ 意向非成交</span></div>"""
@@ -1399,11 +1399,12 @@ body = f"""
   <div class="sub" style="margin-top:4px">历史件口径说明：历史件的口径文本为当时原样，未回改；个别旧卡因 60 字截断留下的半句属 PIT 证据，不补全、不伪造。2026-11-04 起渲染侧改为按句读点截断，仅作用于新生成的页面。</div>
 </div>
 <div style="margin-top:8px"><a class="bigbtn" href="live/{LATEST}.html#compass">查看详情（当日风向标区）</a></div>
-<h2>当日实盘操作 Top3（{LATEST} 执行卡 · 唯一操作口径）</h2>
+<h2>当日执行卡候选 Top3（{LATEST} 执行卡买入档 · 意向候选，非「今日已操作」）</h2>
 <div class="sub" style="margin:4px 0 10px">口径（2026-11-21 CX P0-2 整改）：唯一操作票＝执行卡 <code>daily_live_card_{LATEST}_exec.csv</code> 买入档股票行（排除固定腿 ETF），按共识票数→当日打分、同行业限 1 只；触发价口径随卡面「价格口径」列。意向非成交，不构成买卖指令。</div>
+<div class="sub" style="margin:4px 0 10px"><b>⚠ 与「实盘作战台」不冲突（2026-12-02 措辞勘误）</b>：本区列出的是<b>买入意向候选</b>（尚未成交）；作战台「今日动作：今日无动作」指<b>今日实际建仓 0 只</b>。候选≠建仓——是否真实建仓一律以作战台「今日动作/席位占用」为准，本区候选不代表已发生任何交易。</div>
 {part_status_html(LATEST)}
 <div class="grid g3">{op_top3_html}</div>
-<div class="sub" style="margin-top:6px">全部为 AI 意向、未成交；完整执行卡（含触发价/止损/止盈锚、排队判定）见 <a href="live/index.html">执行卡专区</a>。</div>
+<div class="sub" style="margin-top:6px">以上全部为 AI 意向、未成交（候选≠建仓）；当日是否实际建仓以「实盘作战台·今日动作」为准；完整执行卡（含触发价/止损/止盈锚、排队判定）见 <a href="live/index.html">执行卡专区</a>。</div>
 <h2>候选摘要（当日买入档 {len(top3)} 只 · 非操作依据）</h2>
 <div class="sub" style="margin:4px 0 10px">下列为卡面原序买入档前 3 条，仅作<b>候选摘要</b>展示：按卡面原序、未做同行业去重，可能与上方操作 Top3 不同（例如三只同属「家用电器」），<b>非操作依据，不得据此下单</b>。当日操作一律以上方执行卡 Top3 为准。</div>
 <div class="grid g3">{top3_html}</div>
