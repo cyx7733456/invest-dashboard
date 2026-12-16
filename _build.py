@@ -2741,6 +2741,35 @@ def _etf_csv_bfq_close(day):
     return None
 
 
+def _etf_pct_chg_csv(day):
+    """ETF(510300) 当日涨跌% 展示兜底：源 kline_etf_510300_WB.csv 相邻两日 close_qfq_add 自算。
+
+    背景：作战台「今日涨跌」列 _ops_pct_chg() 只读股票增量件 kline_incr_HRS_<date>.csv，
+    ETF 不在该增量件里（grep 命中的 5103000000 是市值字段误匹配），故固定腿结构性取不到。
+    ⛔ 仅展示兜底：不写回 JSON、不改累计收益口径（累计收益另有 _ETF_PCT 前复权链）；
+    用前复权加法列，跨分红日不失真；源表缺行 / 当日无 bar → None（照旧标取不到）。
+    """
+    if not day:
+        return None
+    try:
+        _prev = None
+        with open(f"{DATA}/kline_etf_510300_WB.csv", newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh, delimiter="|"):
+                _d = str(r.get("date") or "").strip()
+                try:
+                    _c = float(r["close_qfq_add"])
+                except (TypeError, ValueError, KeyError):
+                    continue
+                if _d == day:
+                    if _prev not in (None, 0):
+                        return (_c / _prev - 1.0) * 100.0
+                    return None
+                _prev = _c
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return None
+    return None
+
+
 def ops_html():
     _d = _pt_load()
     if _d is None:
@@ -3009,6 +3038,13 @@ def ops_html():
         # 硬3 今日涨跌：增量件 pct_chg；ETF 无 bar / 美的新进无纸面前收 → 取不到
         # （美的官方 pct_chg 存在但属市场口径，CX 验收按 4/6 不计入，⛔ 不混用）
         _chg = None if _c == "sz000333" else _chg_map.get(_c)
+        _etf_chg_fb = False
+        if _chg is None and _is_etf:
+            # ETF 不在股票增量件，结构性取不到 → 展示兜底（源表前复权相邻两日自算）
+            _chg_fb = _etf_pct_chg_csv(_ao)
+            if _chg_fb is not None:
+                _chg = _chg_fb
+                _etf_chg_fb = True
         if _chg is None:
             _why = ("ETF 当日无行情数据" if _is_etf
                     else "当日新进无前收参考价" if _c == "sz000333"
@@ -3016,10 +3052,27 @@ def ops_html():
             _chg_s = _ops_na("取不到", _why)
         else:
             _chg_s = pct(_chg / 100.0)
+            if _etf_chg_fb:
+                _chg_s = (f'<span title="股票增量件不含 ETF，取 ETF 源表 close_qfq_add '
+                          f'相邻两日（{_ao}）自算；仅展示兜底，未改 JSON 与计算口径">'
+                          f'{_chg_s}</span>')
+        # ETF 累计收益兜底（与今日涨跌同源：JSON 生成时 ETF 源缺当日 bar → ret_since_in=None）
+        # 口径与其他票一致：bfq 现价 ÷ paper_cost - 1；区间无分红时 bfq 裸价可比。
+        # ⛔ 仅展示兜底：不写回 JSON、不改组合累计均值 _cur_vals 的原口径（那里 ETF 仍按缺值不计）。
+        _ret_fb = None
+        _rt_raw = _r.get("ret_since_in")
+        if _is_etf and _rt_raw in (None, ""):
+            _fb_px = _etf_csv_bfq_close(_ao)
+            try:
+                _cost_f = float(_r.get("paper_cost"))
+                if _fb_px is not None and _cost_f:
+                    _ret_fb = _fb_px / _cost_f - 1.0
+            except (TypeError, ValueError, ZeroDivisionError):
+                pass
         # 硬2 五态（只认 state_from/state_to）
         _a5 = _ops_action(_r, _days)
         if _a5 == "持有":
-            _rt = _r.get("ret_since_in")
+            _rt = _ret_fb if _ret_fb is not None else _rt_raw
             try:
                 _cum_s = pct_s(float(_rt)*100) if _rt not in (None, "") else "取不到"
             except (TypeError, ValueError):
@@ -3056,7 +3109,11 @@ def ops_html():
                  f'<td>{_id}</td><td>{_cost}</td>'
                  f'<td class="dim" title="最新价（复权口径）；无当日行情显示 —">{_lc_s}</td>'
                  f'<td>{_chg_s}</td>'
-                 f'<td>{_pt_ret(_r.get("ret_since_in"))}</td>'
+                 f'<td>' + (_pt_ret(_ret_fb) + (
+                     f'<span class="dim" style="font-size:10px" title="回放快照缺 ETF 当日 bar，'
+                     f'ret_since_in 未写；取 ETF CSV {_ao} bfq close ÷ 成本自算；仅展示兜底，'
+                     f'未改 JSON 与计算口径">*兜底</span>' if _ret_fb is not None else '')
+                     if _ret_fb is not None else _pt_ret(_r.get("ret_since_in"))) + '</td>'
                  f'<td>{_op_s}</td>'
                  f'<td>{_wcell}</td>'
                  f'<td>{_ops_dist(_lc, _r.get("stop_loss_anchor"), "sl")}</td>'
@@ -3071,10 +3128,23 @@ def ops_html():
     _a5_names = sorted({_ops_tmr(_ops_action(_r2, _days)) for _r2 in _cur
                         if not _ops_action(_r2, _days).startswith("取不到")})
     _snap_s = "、".join(_a5_names) if _a5_names else "取不到"
+    # 今日涨跌实际覆盖数（ETF 源表兜底已计入；新进 sz000333 无前收不计）
+    _chg_hit, _chg_tot = 0, 0
+    for _r0 in _cur:
+        _c0 = str(_r0.get("code") or "")
+        if not _c0 or _c0 == "（空席）":
+            continue
+        _chg_tot += 1
+        if _c0 == "sz000333":
+            continue
+        if _chg_map.get(_c0) is not None:
+            _chg_hit += 1
+        elif _etf and _c0 == _etf and _etf_pct_chg_csv(_ao) is not None:
+            _chg_hit += 1
     _table = ('<div class="sub" style="margin:8px 0 2px"><b>持仓明细</b></div>'
               '<table>' + _head + _trs + '</table>'
-              '<div class="sub" style="margin-top:6px">口径：距止损触发线/距止盈按现价与参考价计算（复权口径）；无当日行情或参考价的显示「—」，不补零。今日涨跌与累计收益按红涨绿跌着色。ETF 现价若因回放快照缺行为空、而 ETF CSV 当日有值，展示 CSV 值并在悬停注明来源（仅展示兜底，未改 JSON 与计算口径）；仍取不到则显示「—」。<br>'
-              '今日涨跌覆盖 4/6（ETF 与新进标的无前收参考）；明日操作建议由快照日状态变化推导、指向下一交易日，仅供跟踪参考，不构成买卖指令。<br>'
+              '<div class="sub" style="margin-top:6px">口径：距止损触发线/距止盈按现价与参考价计算（复权口径）；无当日行情或参考价的显示「—」，不补零。今日涨跌与累计收益按红涨绿跌着色。ETF 现价若因回放快照缺行为空、而 ETF CSV 当日有值，展示 CSV 值并在悬停注明来源（仅展示兜底，未改 JSON 与计算口径）；ETF 今日涨跌因股票增量件不含 ETF，改由 ETF 源表 close_qfq_add 相邻两日自算（同样仅展示兜底）；ETF 累计收益因回放快照缺当日 bar、ret_since_in 未写，改由 ETF 源表当日 bfq close ÷ 成本自算（标「*兜底」，仅展示、未改 JSON 与组合累计口径）；仍取不到则显示「—」。<br>'
+              f'今日涨跌覆盖 {_chg_hit}/{_chg_tot}（ETF 兜底已计入，新进标的无前收参考仍取不到）；明日操作建议由快照日状态变化推导、指向下一交易日，仅供跟踪参考，不构成买卖指令。<br>'
               '明日操作建议分为明日建仓 / 明日加仓 / 明日持有 / 明日减仓 / 明日清仓五类；本快照：' + _snap_s + '。</div>')
 
     # ⑤ 候选池（2026-11-21 CX P1-2 整改）：三处统一到 exec.csv 买入档单一数据源
