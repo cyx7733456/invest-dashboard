@@ -209,6 +209,38 @@ def latest_report(g):
 
 R = {g: latest_report(g) for g in GROUPS}  # 持仓明细用最新一份
 
+# ===== 2026-12-17：DSK 清仓态展示层口径对齐（应 4组 12-17 回函请求）=====
+# 权威状态：投资4组_DSK/方法层/模拟盘_202609/position_state_DSK.json → state=flat, flat_from=2026-12-11。
+# 净值口径 simulated_nav_DSK.csv 自 12-14 起已 n_hold=0 / gate_id=空仓，无需改。
+# 历史日报件 daily_report_DSK_2026-12-{14,15,16}.json 仍是清仓前旧口径 n_hold=15/holdings=15；
+# 4组 12-17 回函明确：历史件不重出、以函作口径说明。本脚本只读、不改任何上报件 JSON，
+# 仅在展示层把 DSK 持仓按清仓态视为 0，避免把清仓前旧持仓当当前持仓渲染。
+DSK_FLAT = False
+DSK_FLAT_FROM = ""
+DSK_FLAT_NOTE = ""
+try:
+    with open(os.path.join(ROOT, "投资4组_DSK/方法层/模拟盘_202609/position_state_DSK.json"),
+              encoding="utf-8") as _fh:
+        _dsk_st = json.load(_fh)
+    if str(_dsk_st.get("state") or "").strip().lower() == "flat":
+        _ff = str(_dsk_st.get("flat_from") or "").strip()
+        _mr = re.search(r"(\d{4}-\d{2}-\d{2})", R["DSK"]["fname"])
+        _rep_d = _mr.group(1) if _mr else ""
+        if _ff and (not _rep_d or _ff <= _rep_d):
+            DSK_FLAT = True
+            DSK_FLAT_FROM = _ff
+except (OSError, ValueError, UnicodeDecodeError, KeyError):
+    DSK_FLAT = False
+if DSK_FLAT:
+    R["DSK"]["holdings"] = []
+    R["DSK"]["n_hold"] = 0
+    DSK_FLAT_NOTE = (
+        f'<div class="sub">注：4组 自 {html.escape(DSK_FLAT_FROM)} 起为清仓态'
+        '（gate_id=空仓，simulated_nav_DSK.csv 最新行 n_hold=0）。历史日报件 12-14/15/16 '
+        '仍为清仓前旧口径 n_hold=15，按 4组 2026-12-17 回函不重出、以函作口径说明；'
+        '本页 4组持仓一律按 n_hold=0（空仓）展示，不列历史持仓明细。</div>'
+    )
+
 # ===== 2026-11-17 P0：止损有效性读侧防御性渲染（只读，不改各组上报脚本/上报件 JSON） =====
 # CX 定案：一律读 report["stop_validity"]["map"][code]；字段缺失或 code 不在 map 内 ⇒ unknown，
 # 显示「止损有效性未上报」，⛔ 不得默认 armed；同时透出 data_gaps 中
@@ -1666,6 +1698,8 @@ def hold_table(g):
 <td>{gv('entry', lambda v: f'{v:.4g}' if isinstance(v,(int,float)) else html.escape(str(v)))}</td>
 <td>{upc}</td><td>{gv('action')}</td></tr>"""
     note = ""
+    if g == "DSK" and DSK_FLAT:
+        note = DSK_FLAT_NOTE
     if g == "HRS":
         # 2026-11-16 lead 授权：删掉旧写死常数（0.840125 / 0.7705），改为中性表述 +
         # 从 navs["HRS"]（steady 档）动态实算最新 act_nav，⛔ 不残留任何未经实算的常数
@@ -1737,6 +1771,8 @@ for g in GROUPS:
     else:
         reason = {"WB": "entry 为后复权口径", "QD": "entry 为 canon 后复权（计价口径）",
                   "DSK": "entry 口径混杂（部分行为价与最新价同源、部分票不可比）"}.get(g, "entry 口径与 bfq 不一致")
+        if g == "DSK" and DSK_FLAT:
+            reason = "清仓态（n_hold=0，flat_from=" + DSK_FLAT_FROM + "），无当前持仓可算逐票盈亏"
         pnl_blocks += (f'<div class="holdsec" id="pnl_{g}">'
                        f'<div class="sub">该组 entry 口径与 bfq 不可比（{reason}；实测 entry 与 bfq 价带吻合仅 {hit}/{tot}），'
                        f'逐票盈亏不展示。请看上方该组持仓明细的自报 unreal_pct（复权口径）与组内 nav 曲线（页首图），不做跨口径硬算。</div></div>')
@@ -3238,6 +3274,13 @@ def ops_html():
         if not _np:
             _hd = _gj.get("holdings") if isinstance(_gj, dict) else None
             _hd = [x for x in _hd if isinstance(x, dict)] if isinstance(_hd, list) else []
+            # 2026-12-17 DSK 清仓态：as-of 在 flat_from 及之后一律按空仓，历史日期保留回放口径
+            if _g == "DSK" and DSK_FLAT and _ao and _ao >= DSK_FLAT_FROM:
+                _combo.append(_ghead + '<div class="sub" style="margin-top:2px">'
+                              '清仓态（n_hold=0，gate_id=空仓，flat_from=' + html.escape(DSK_FLAT_FROM)
+                              + '）：无当前持仓，重点池不适用。历史日报件为清仓前旧口径，'
+                              '按 4组 2026-12-17 回函不重出。</div>')
+                continue
             if _g == "DSK" and _hd:
                 def _dkey(x):
                     try:
@@ -3747,6 +3790,9 @@ STRAT = {
 scards = ""
 for g in GROUPS:
     main, clue = STRAT[g]
+    if g == "DSK" and DSK_FLAT:
+        main += (f' 【当前状态：自 {html.escape(DSK_FLAT_FROM)} 起清仓态，n_hold=0，gate_id=空仓；'
+                 '上句为策略打法描述，非当前持仓数。】')
     scards += f"""<div class="card"><b>{GD[g]}</b> <span class="tag">版本未上报（契约增补已发，待各组回填）</span>
 <p style="margin:8px 0 4px">{main}</p>
 <p class="dim" style="font-size:12px;margin:4px 0 0">{clue}</p></div>"""

@@ -1,0 +1,882 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../auth.js"></script>
+<title>实盘详情 · 五组投资大看板</title>
+<style>
+body{background:#0d1117;color:#e6edf3;font-family:-apple-system,"PingFang SC",sans-serif;
+ max-width:1000px;margin:0 auto;padding:24px;line-height:1.6}
+h1{font-size:22px;margin:0 0 4px} .sub{color:#8b949e;font-size:13px;margin-bottom:20px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi div{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px}
+.kpi label{display:block;color:#8b949e;font-size:12px} .kpi b{font-size:17px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;margin-bottom:14px}
+.card.buy{border-left:4px solid #f85149} .card.watch{border-left:4px solid #d29922}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.code{font-weight:700;font-size:16px} .nm{color:#8b949e}
+.badge{background:#1f6feb;color:#fff;border-radius:10px;padding:2px 9px;font-size:12px}
+.tag{background:#30363d;border-radius:4px;padding:2px 8px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid div{background:#0d1117;border-radius:6px;padding:9px}
+.grid label{display:block;color:#8b949e;font-size:11px} .grid b{font-size:15px}
+.grid small{color:#6e7681;font-size:11px;display:block}
+.red{color:#f85149} .grn{color:#3fb950}
+.r1{color:#3fb950} .r2{color:#d29922} .r3{color:#f0883e} .r4{color:#f85149} .r5{color:#ff7b72}
+.meta{color:#8b949e;font-size:12px;margin-top:8px}
+.empty{background:#161b22;border:1px solid #d29922;border-radius:10px;padding:20px;color:#d29922}
+ul{margin:8px 0 0 18px;padding:0} li{font-size:13px;margin-bottom:4px}
+.warn{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;
+ color:#8b949e;font-size:12px;margin-top:20px}
+
+
+:root{--bg:#0b0e14;--panel:#12161f;--line:#232a36;--tx:#d7dee8;--dim:#8a93a3;--up:#e5544b;--dn:#3fb950;--acc:#58a6ff;--warn:#d29922}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",monospace}
+a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+.topnav{display:flex;gap:18px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9}
+.topnav a{color:var(--dim);font-size:13px} .topnav a.on{color:var(--tx);font-weight:700;border-bottom:2px solid var(--acc)}
+.wrap{max-width:1080px;margin:0 auto;padding:22px}
+h1{font-size:22px;margin:6px 0 2px} h2{font-size:16px;margin:26px 0 10px;border-left:3px solid var(--acc);padding-left:9px}
+.sub{color:var(--dim);font-size:12px}
+.grid{display:grid;gap:12px} .g5{grid-template-columns:repeat(5,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+.g6{grid-template-columns:repeat(3,1fr)} .gk{grid-template-columns:repeat(5,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:14px}
+.card b{font-size:19px} .card .lab{color:var(--dim);font-size:11px;display:block}
+.up{color:var(--up)} .dn{color:var(--dn)} .dim{color:var(--dim)} .warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+th{background:#171c26;color:var(--dim);font-weight:600} th:first-child,td:first-child{text-align:left}
+.tag{display:inline-block;background:#1c2432;border:1px solid var(--line);border-radius:5px;padding:1px 8px;font-size:11px;color:var(--dim);margin:2px}
+.entry{display:block;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:16px;color:var(--tx)}
+.entry:hover{border-color:var(--acc);text-decoration:none}
+.bigbtn{display:inline-block;background:#1f3a5f;border:1px solid var(--acc);border-radius:8px;padding:10px 26px;color:#cfe4ff;font-size:15px;font-weight:700;margin-top:10px}
+.bigbtn:hover{background:#25477a;text-decoration:none}
+footer{color:#5c6575;font-size:11px;text-align:center;padding:22px;border-top:1px solid var(--line);margin-top:34px}
+.btns button{background:#171c26;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 14px;margin-right:8px;cursor:pointer;font-size:13px}
+.btns button.on{border-color:var(--acc);color:var(--acc)}
+.holdsec{display:none} .holdsec.on{display:block}
+details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:12px;background:var(--panel)}
+details summary{cursor:pointer;color:var(--dim);font-size:13px}
+.compass{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:14px}
+.cbarwrap{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.cseg{display:flex;align-items:center;justify-content:center;color:#d7dee8;font-size:12px;min-width:0}
+.cln{margin:8px 0 4px;font-size:13px}
+.grow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed #1c2330;font-size:12.5px}
+.gbadge{display:inline-block;background:#1f2937;border:1px solid var(--line);border-radius:5px;padding:1px 8px;font-weight:700;min-width:34px;text-align:center}
+.stag{font-weight:700;min-width:52px}
+.cbar{display:inline-block;width:80px;height:7px;background:#0d1117;border:1px solid var(--line);border-radius:4px;overflow:hidden;vertical-align:middle}
+.cbar i{display:block;height:100%;background:var(--acc)}
+.gbasis{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.status i{font-style:normal;margin:0 2px}
+.riskfoot{margin-top:22px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;color:var(--dim);font-size:12px}
+.g7{grid-template-columns:repeat(7,1fr)}
+.caltbl{table-layout:fixed}
+.caltbl th,.caltbl td{text-align:center;white-space:normal;padding:6px 3px}
+.caltbl td{vertical-align:top;height:104px}
+.calwe{background:#0e1219}
+.calday{font-weight:700;font-size:13px}
+.calnote{font-size:11px;line-height:1.45}
+a.calcell-link{color:inherit;display:block;height:100%}
+a.calcell-link:hover{text-decoration:none;border-radius:6px;outline:1px solid var(--acc)}
+.curind{margin-top:8px}
+.curind summary{font-size:13.5px;color:var(--tx)}
+.usb td,.usb th{white-space:normal}
+@media(max-width:900px){.g5,.g3,.g6,.gk{grid-template-columns:repeat(2,1fr)}}
+/* 2026-11-17 lead CDP 双视口截图修正：手机首屏收紧留白；理由列窄屏省略、title 保留全文 */
+@media(max-width:600px){.wrap{padding:8px 10px}.ops-quote{display:inline-block;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.topnav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:12px;padding:8px 12px}
+.topnav a{white-space:nowrap;flex:0 0 auto}
+.card{padding:8px 10px!important}
+h1{font-size:19px;margin:2px 0 0}
+.wrap>.sub{font-size:11px;line-height:1.35;margin:0 0 6px}
+.card .sub{margin:0 0 4px!important}
+th,td{padding:4px 5px}
+table{margin-top:5px}
+details{padding:6px 10px;margin-top:6px}
+table:not(.caltbl) th:nth-child(2),table:not(.caltbl) td:nth-child(2){text-align:left}}
+</style></head><body>
+<nav class="topnav"><a href="../index.html">首页</a><a href="../ops/index.html">实盘作战台</a><a href="../sim/index.html">模拟盘赛马</a><a href="../market/index.html">市场分析</a><a href="../strategies/index.html">策略档案</a><a href="../data-status/index.html">数据状态</a></nav>
+<div class="wrap">
+
+<h1>每日实盘推荐卡 · 2026-12-17</h1>
+<div class="sub">生成 2026-12-17T19:30:03 ｜ 来源：投资1组_WB/实盘化方案/daily_live_cards/daily_live_card_2026-12-17.{csv,txt,html} ｜ <a href="index.html">← 返回实盘列表</a></div>
+<div class="grid gk" style="margin-top:12px">
+  <div><label>✅ 共识买入（≥2 组）</label><b>22</b><small>本卡唯一推荐口径</small></div>
+  <div><label>👁 观察池</label><b>8</b><small>非推荐，仅跟踪</small></div>
+  <div><label>📥 参与组</label><b>4/5</b><small>2组、4组、5组、1组 ｜ 缺失 3组</small></div>
+  <div><label>🧭 当日风向</label><b style="font-size:14px">0 看空<br>3 中性<br>1 看多</b><small>按各组上报件实况统计</small></div>
+  <div><label>风险等级</label><b style="font-size:14px">R4 · 中高风险</b><small>卡面自述</small></div>
+</div>
+
+<h2 id="compass">实盘风向标</h2>
+
+<div class="compass">
+  <div class="cbarwrap"><div class="cseg" style="width:20%;background:var(--up)" title="看多 1 组">1</div><div class="cseg" style="width:60%;background:#6e7681" title="中性 3 组">3</div><div class="cseg" style="width:20%;background:repeating-linear-gradient(45deg,#21262d,#21262d 4px,#161b22 4px,#161b22 8px)" title="未上报 1 组">1</div></div>
+  <div class="cln"><span class="up">看多 1 组</span> · <span class="dim">中性 3 组</span> · <span class="warn">未上报 1 组</span></div>
+  <div class="grow"><span class="gbadge">1组</span>
+<span class="stag dim">中性</span>
+<span class="cbar"><i style="width:50%"></i></span><span class="dim">0.50</span><span class="tag" title="判据埋在自然语言 basis 里，看板无法自动复算">凭经验判断</span><span class="tag" title="风向预测回算（口径预注册，禁事后改）：真值 sh000300 收盘；看多命中=r&gt;0、看空命中=r&lt;0；5日=正式口径(对齐「未来1周」声明)，次日=参考；中性不计方向，按|r|≤带宽(次日±1%/5日±3%)报合格率。样本极小(≤13天)仅供过程记录，非优劣结论。分数件 mtime 2026-12-17 18:40；5日（正式口径）：5日 15/25=60.0%；次日（参考口径）：次日 10/26=38.5%；超额命中率（v2 增强：方向命中率 − 常量同向基线，恒定 stance 组恒 0）：次日超额-7.7pp / 5日超额-4.0pp">🎯 近25次看对15次</span><span class="dim" style="font-size:11px">数据截止：未说明｜当日数据</span><span class="gbasis">市场广度：站上MA20 71.2% / 当日上涨占比 49.0%（样本 5168 只）</span></div><div class="grow"><span class="gbadge">2组</span>
+<span class="stag dim">中性</span>
+<span class="cbar"><i style="width:55%"></i></span><span class="dim">0.55</span><span class="tag" title="判据埋在自然语言 basis 里，看板无法自动复算">凭经验判断</span><span class="tag" title="风向预测回算（口径预注册，禁事后改）：真值 sh000300 收盘；看多命中=r&gt;0、看空命中=r&lt;0；5日=正式口径(对齐「未来1周」声明)，次日=参考；中性不计方向，按|r|≤带宽(次日±1%/5日±3%)报合格率。样本极小(≤13天)仅供过程记录，非优劣结论。分数件 mtime 2026-12-17 18:40；5日（正式口径）：5日中性合格 37/40；次日（参考口径）：次日中性合格 33/44">🎯 中性判断 合格37/40</span><span class="dim" style="font-size:11px">数据截止：未说明｜当日数据</span><span class="gbasis">派生规则：E≥0.9→偏多0.60；0.45≤E&lt;0.9→中性0.55；E&lt;0.45→谨慎0.55；</span></div><div class="grow"><span class="gbadge">3组</span>
+<span class="stag warn">未上报</span>
+<span class="dim">—</span><span class="tag" title="风向预测回算（口径预注册，禁事后改）：真值 sh000300 收盘；看多命中=r&gt;0、看空命中=r&lt;0；5日=正式口径(对齐「未来1周」声明)，次日=参考；中性不计方向，按|r|≤带宽(次日±1%/5日±3%)报合格率。样本极小(≤13天)仅供过程记录，非优劣结论。分数件 mtime 2026-12-17 18:40；5日（正式口径）：5日 11/27=40.7%；次日（参考口径）：次日 9/29=31.0%；超额命中率（v2 增强：方向命中率 − 常量同向基线，恒定 stance 组恒 0）：次日超额-17.2pp / 5日超额-25.9pp；⚠数据陈旧：basis 解析数据日 2026-10-14 早于预测日 3 个自然日以上">🎯 近27次看对11次</span><span class="tag" style="color:var(--warn);border-color:var(--warn)" title="数据日检查（v2 增强）：basis 解析数据日 2026-10-14 早于预测日 3 个自然日以上">数据偏旧</span><span class="dim" style="font-size:11px">数据截止：未说明</span><span class="gbasis">当日上报件不存在（daily_report_QD_2026-12-17.json 缺件）</span></div><div class="grow"><span class="gbadge">4组</span>
+<span class="stag up">看多</span>
+<span class="cbar"><i style="width:43%"></i></span><span class="dim">0.43</span><span class="tag" title="判据埋在自然语言 basis 里，看板无法自动复算">凭经验判断</span><span class="tag" title="风向预测回算（口径预注册，禁事后改）：真值 sh000300 收盘；看多命中=r&gt;0、看空命中=r&lt;0；5日=正式口径(对齐「未来1周」声明)，次日=参考；中性不计方向，按|r|≤带宽(次日±1%/5日±3%)报合格率。样本极小(≤13天)仅供过程记录，非优劣结论。分数件 mtime 2026-12-17 18:40；5日（正式口径）：5日 14/26=53.8%；次日（参考口径）：次日 12/29=41.4%；超额命中率（v2 增强：方向命中率 − 常量同向基线，恒定 stance 组恒 0）：次日超额-6.9pp / 5日超额-3.8pp">🎯 近26次看对14次</span><span class="dim" style="font-size:11px">数据截止：未说明｜当日数据</span><span class="gbasis">宽度口径：站上MA20占比 71.4%（5147只）；阈值60/40预注册；conf=|b-50%|×2；</span></div><div class="grow"><span class="gbadge">5组</span>
+<span class="stag dim">中性</span>
+<span class="cbar"><i style="width:57%"></i></span><span class="dim">0.57</span><span class="tag" title="判据埋在自然语言 basis 里，看板无法自动复算">凭经验判断</span><span class="tag" title="风向预测回算（口径预注册，禁事后改）：真值 sh000300 收盘；看多命中=r&gt;0、看空命中=r&lt;0；5日=正式口径(对齐「未来1周」声明)，次日=参考；中性不计方向，按|r|≤带宽(次日±1%/5日±3%)报合格率。样本极小(≤13天)仅供过程记录，非优劣结论。分数件 mtime 2026-12-17 18:40；5日（正式口径）：5日 26/36=72.2%；次日（参考口径）：次日 19/36=52.8%；超额命中率（v2 增强：方向命中率 − 常量同向基线，恒定 stance 组恒 0）：次日超额0.0pp / 5日超额0.0pp">🎯 近36次看对26次</span><span class="dim" style="font-size:11px">数据截止：未说明｜当日数据</span><span class="gbasis">20日中位收益 +1.43%(n=2000)，站上MA20 69%；阈值±3% 机械判定</span></div>
+  <div class="sub" style="margin-top:6px">红=看多、绿=看空、灰=中性；「看对X次」是该组近5日大盘方向判断的回算战绩（样本极小，仅过程记录）；各组选股范围不同，不可横向比大小。</div>
+  <details><summary>ⓘ 技术口径说明（点开查看）</summary><div class="sub">口径：无观点 = 该组上报件 confidence=0 且自述无择时模型（5组 2026-10-28 确认为诚实占位）；未上报 = 当日上报件缺件（出件失败≠无观点，两格分开，不把故障读成态度）。以下为各组当前看法（描述），非收益预测；各组样本池/阈值/confidence 定义不同，不可直接横向比大小。「有结构化判据/仅文字 basis」为可比性标记。读数日＝判据数据实际截止日，报告日≠读数日；「当日生成/事后补跑」由件内 generated_at 与 date 比对得出，事后补跑件 PIT 完整性可能存疑。各组 stance 历史命中率已由打分器接入（2026-11-04 起：score_market_view_WB.py 每日 18:40 回算 → market_view_score_WB.csv → 本页 🎯 徽章；口径预注册——真值 sh000300 收盘、5日=正式口径对齐「未来1周」声明、次日=参考、中性不计方向按带宽报合格率；样本极小仅供过程记录，非优劣结论）。3组 2026-10-26 及更早旧件为旧口径（stance 为脚本字面量、无结构化判据），已逐格如实标注。</div></details>
+  <div class="sub" style="margin-top:4px">历史件口径说明：历史件的口径文本为当时原样，未回改；个别旧卡因 60 字截断留下的半句属 PIT 证据，不补全、不伪造。2026-11-04 起渲染侧改为按句读点截断，仅作用于新生成的页面。</div>
+</div>
+
+<h2>本日执行卡（精简视图 · 2~3 只股票 + 1 只 ETF）</h2>
+<table><tr><th>标的</th><th>触发价（口径）</th><th>止损触发线</th><th>止盈锚</th><th>共识票数</th><th>实际执行价</th><th>排队/可执行</th></tr><tr><td><b>510300</b> 沪深300ETF <span class="tag">ETF 固定腿</span></td><td>4.069 <span class="dim">(bfq)</span></td><td>—</td><td>—</td><td>N/A</td><td>取不到（意向非成交，无实际执行）</td><td><span class="dim">固定腿（不占排队）</span></td></tr><tr><td><b>sh601728</b> 中国电信 <span class="tag">股票</span></td><td>6.930 <span class="dim">(qfq)</span></td><td>6.240</td><td>8.320</td><td>3</td><td>取不到（意向非成交，无实际执行）</td><td><span class="dim">排队（无空席，候选全部排队）</span></td></tr><tr><td><b>sh688187</b> 时代电气 <span class="tag">股票</span></td><td>47.890 <span class="dim">(qfq)</span></td><td>43.100</td><td>57.470</td><td>3</td><td>取不到（意向非成交，无实际执行）</td><td><span class="dim">排队（无空席，候选全部排队）</span></td></tr><tr><td><b>sh600803</b> 新奥股份 <span class="tag">股票</span></td><td>21.640 <span class="dim">(qfq)</span></td><td>19.480</td><td>25.970</td><td>2</td><td>取不到（意向非成交，无实际执行）</td><td><span class="dim">排队（无空席，候选全部排队）</span></td></tr></table><div class="sub" style="margin-top:6px">共 4 行 = 固定腿 ETF 1 只 + 精选股票 3 只（同行业限 1 只，按共识票数→当日打分排序）；意向非成交，不改动任何模拟盘持仓。实际执行价列当前无成交来源，一律标「取不到」，⛔ 不以触发价/止损触发线回填。排队判定：席位占用 6/6，可执行名额 0 席；候选≠建仓——无空席时候选全部排队。全量卡约 30~40 行，已降级为下方折叠备查。</div>
+
+<details><summary>全量备查 · 共识买入表（行业共识 ≥2 组 · 意向非成交 · 22 只）</summary>
+<table><tr><th>代码</th><th>名称</th><th>档位</th><th>来源组</th><th>行业</th><th>触发价</th><th>止损触发线</th><th>止盈</th><th>仓位提示</th></tr><tr><td>sh603667</td><td>五洲新春</td>
+<td>买入</td><td><span class="gbadge">1组</span> <span class='dim'>共识 3/5</span></td>
+<td>机械设备</td><td>64.310 <span class="dim">(裸价)</span></td>
+<td>57.879</td><td>73.957</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh688160</td><td>步科股份</td>
+<td>买入</td><td><span class="gbadge">1组</span> <span class='dim'>共识 3/5</span></td>
+<td>机械设备</td><td>110.580 <span class="dim">(裸价)</span></td>
+<td>99.521</td><td>127.166</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz002017</td><td>东信和平</td>
+<td>买入</td><td><span class="gbadge">1组</span> <span class='dim'>共识 3/5</span></td>
+<td>通信</td><td>16.780 <span class="dim">(裸价)</span></td>
+<td>15.102</td><td>19.297</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz300620</td><td>光库科技</td>
+<td>买入</td><td><span class="gbadge">1组</span> <span class='dim'>共识 3/5</span></td>
+<td>通信</td><td>208.410 <span class="dim">(裸价)</span></td>
+<td>187.569</td><td>239.671</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh601728</td><td>中国电信</td>
+<td>买入</td><td><span class="gbadge">2组</span> <span class='dim'>共识 3/5</span></td>
+<td>通信</td><td>6.930 <span class="dim">(qfq)</span></td>
+<td>6.240</td><td>8.320</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh688187</td><td>时代电气</td>
+<td>买入</td><td><span class="gbadge">2组</span> <span class='dim'>共识 3/5</span></td>
+<td>机械设备</td><td>47.890 <span class="dim">(qfq)</span></td>
+<td>43.100</td><td>57.470</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz300442</td><td>润泽科技</td>
+<td>买入</td><td><span class="gbadge">5组</span> <span class='dim'>共识 3/5</span></td>
+<td>通信</td><td>47.700 <span class="dim">(qfq)</span></td>
+<td>41.750</td><td>56.620</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh603800</td><td>洪田股份</td>
+<td>买入</td><td><span class="gbadge">5组</span> <span class='dim'>共识 3/5</span></td>
+<td>机械设备</td><td>30.720 <span class="dim">(qfq)</span></td>
+<td>26.570</td><td>36.950</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz002472</td><td>双环传动</td>
+<td>买入</td><td><span class="gbadge">1组</span> <span class='dim'>共识 2/5</span></td>
+<td>汽车</td><td>49.160 <span class="dim">(裸价)</span></td>
+<td>44.244</td><td>56.534</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz003021</td><td>兆威机电</td>
+<td>买入</td><td><span class="gbadge">1组</span> <span class='dim'>共识 2/5</span></td>
+<td>电力设备</td><td>109.000 <span class="dim">(裸价)</span></td>
+<td>98.100</td><td>125.350</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz300224</td><td>正海磁材</td>
+<td>买入</td><td><span class="gbadge">1组</span> <span class='dim'>共识 2/5</span></td>
+<td>有色金属</td><td>14.930 <span class="dim">(裸价)</span></td>
+<td>13.437</td><td>17.170</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz002364</td><td>中恒电气</td>
+<td>买入</td><td><span class="gbadge">1组</span> <span class='dim'>共识 2/5</span></td>
+<td>电力设备</td><td>27.460 <span class="dim">(裸价)</span></td>
+<td>24.714</td><td>31.579</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh600803</td><td>新奥股份</td>
+<td>买入</td><td><span class="gbadge">2组</span> <span class='dim'>共识 2/5</span></td>
+<td>公用事业</td><td>21.640 <span class="dim">(qfq)</span></td>
+<td>19.480</td><td>25.970</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz002984</td><td>森麒麟</td>
+<td>买入</td><td><span class="gbadge">2组</span> <span class='dim'>共识 2/5</span></td>
+<td>汽车</td><td>14.800 <span class="dim">(qfq)</span></td>
+<td>13.320</td><td>17.760</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh601216</td><td>君正集团</td>
+<td>买入</td><td><span class="gbadge">2组</span> <span class='dim'>共识 2/5</span></td>
+<td>基础化工</td><td>4.940 <span class="dim">(qfq)</span></td>
+<td>4.450</td><td>5.930</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz002812</td><td>恩捷股份</td>
+<td>买入</td><td><span class="gbadge">5组</span> <span class='dim'>共识 2/5</span></td>
+<td>电力设备</td><td>41.880 <span class="dim">(qfq)</span></td>
+<td>38.320</td><td>47.220</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh688726</td><td>拉普拉斯</td>
+<td>买入</td><td><span class="gbadge">5组</span> <span class='dim'>共识 2/5</span></td>
+<td>电力设备</td><td>30.190 <span class="dim">(qfq)</span></td>
+<td>26.370</td><td>35.920</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh601615</td><td>明阳智能</td>
+<td>买入</td><td><span class="gbadge">5组</span> <span class='dim'>共识 2/5</span></td>
+<td>电力设备</td><td>7.120 <span class="dim">(qfq)</span></td>
+<td>6.590</td><td>7.910</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz000612</td><td>焦作万方</td>
+<td>买入</td><td><span class="gbadge">5组</span> <span class='dim'>共识 2/5</span></td>
+<td>有色金属</td><td>8.100 <span class="dim">(qfq)</span></td>
+<td>7.600</td><td>8.850</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh600063</td><td>皖维高新</td>
+<td>买入</td><td><span class="gbadge">5组</span> <span class='dim'>共识 2/5</span></td>
+<td>基础化工</td><td>4.300 <span class="dim">(qfq)</span></td>
+<td>4.020</td><td>4.710</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sz300727</td><td>润禾材料</td>
+<td>买入</td><td><span class="gbadge">5组</span> <span class='dim'>共识 2/5</span></td>
+<td>基础化工</td><td>20.600 <span class="dim">(qfq)</span></td>
+<td>18.520</td><td>23.720</td>
+<td>4%（模拟盘等权）</td></tr><tr><td>sh605090</td><td>九丰能源</td>
+<td>买入</td><td><span class="gbadge">5组</span> <span class='dim'>共识 2/5</span></td>
+<td>公用事业</td><td>26.250 <span class="dim">(qfq)</span></td>
+<td>24.510</td><td>28.860</td>
+<td>4%（模拟盘等权）</td></tr></table>
+<div class="sub">行业列取自当日各组上报件的 industry 字段；卡 csv 无行业列，查不到的如实标「未上报」。触发价口径以卡面「价格口径」列逐票标注为准（如 hfq=后复权价）；2026-10-29 起卡面价格修复为裸价/实际价口径，此前旧卡或为后复权价，不可与市价直接比较。</div>
+<div class="sub">仓位提示口径：模拟盘统一口径 v2（虚拟本金 100 万 / TopN25 等权 = 每票 4%）；用户真实账户资金分配待用户裁决，此处仓位提示不代表真实账户建议。</div>
+</details>
+
+<details><summary>全量备查 · 观察票表（未达共识门槛 · 非推荐 · 8 只）</summary>
+<table><tr><th>代码</th><th>名称</th><th>档位</th><th>来源组</th><th>行业</th><th>触发价</th><th>止损触发线</th><th>止盈</th><th>仓位提示</th></tr><tr><td>sz002268</td><td>电科网安</td>
+<td>观察</td><td><span class="gbadge">1组</span> <span class='dim'>共识 1/5</span></td>
+<td>计算机</td><td>26.020 <span class="dim">(裸价)</span></td>
+<td>23.418</td><td>29.923</td>
+<td>0%（观察仓）</td></tr><tr><td>sz002212</td><td>天融信</td>
+<td>观察</td><td><span class="gbadge">1组</span> <span class='dim'>共识 1/5</span></td>
+<td>计算机</td><td>7.090 <span class="dim">(裸价)</span></td>
+<td>6.381</td><td>8.154</td>
+<td>0%（观察仓）</td></tr><tr><td>sh600415</td><td>小商品城</td>
+<td>观察</td><td><span class="gbadge">2组</span> <span class='dim'>共识 1/5</span></td>
+<td>商贸零售</td><td>12.490 <span class="dim">(qfq)</span></td>
+<td>11.240</td><td>14.990</td>
+<td>0%（观察仓）</td></tr><tr><td>sh601665</td><td>齐鲁银行</td>
+<td>观察</td><td><span class="gbadge">2组</span> <span class='dim'>共识 1/5</span></td>
+<td>银行</td><td>6.940 <span class="dim">(qfq)</span></td>
+<td>6.250</td><td>8.330</td>
+<td>0%（观察仓）</td></tr><tr><td>sh601225</td><td>陕西煤业</td>
+<td>观察</td><td><span class="gbadge">2组</span> <span class='dim'>共识 1/5</span></td>
+<td>煤炭</td><td>29.200 <span class="dim">(qfq)</span></td>
+<td>26.280</td><td>35.040</td>
+<td>0%（观察仓）</td></tr><tr><td>sz000088</td><td>盐田港</td>
+<td>观察</td><td><span class="gbadge">2组</span> <span class='dim'>共识 1/5</span></td>
+<td>交通运输</td><td>4.800 <span class="dim">(qfq)</span></td>
+<td>4.320</td><td>5.760</td>
+<td>0%（观察仓）</td></tr><tr><td>sh600000</td><td>浦发银行</td>
+<td>观察</td><td><span class="gbadge">2组</span> <span class='dim'>共识 1/5</span></td>
+<td>银行</td><td>10.510 <span class="dim">(qfq)</span></td>
+<td>9.460</td><td>12.610</td>
+<td>0%（观察仓）</td></tr><tr><td>sz002926</td><td>华西证券</td>
+<td>观察</td><td><span class="gbadge">5组</span> <span class='dim'>共识 1/5</span></td>
+<td>非银金融</td><td>7.220 <span class="dim">(qfq)</span></td>
+<td>6.940</td><td>7.630</td>
+<td>0%（观察仓）</td></tr></table>
+<div class="sub">行业列取自当日各组上报件的 industry 字段；卡 csv 无行业列，查不到的如实标「未上报」。触发价口径以卡面「价格口径」列逐票标注为准（如 hfq=后复权价）；2026-10-29 起卡面价格修复为裸价/实际价口径，此前旧卡或为后复权价，不可与市价直接比较。</div>
+<div class="sub">仓位提示口径：模拟盘统一口径 v2（虚拟本金 100 万 / TopN25 等权 = 每票 4%）；用户真实账户资金分配待用户裁决，此处仓位提示不代表真实账户建议。</div>
+</details>
+<h2>ETF 固定腿（非共识非推荐，每日无条件展示）</h2><table><tr><th>代码</th><th>名称</th><th>触发价</th><th>仓位提示</th></tr><tr><td>510300</td><td>沪深300ETF</td><td>4.069 <span class="dim">(bfq)</span></td><td>固定腿（非共识非推荐），模拟盘 ETF 腿仓位待引擎扩池</td></tr></table>
+
+<details><summary>展开原文：五组 market_view 全文与卡面说明（含卡片完整原文）</summary>
+<div class="grow"><span class="gbadge">1组</span><span class="gbasis" style="white-space:normal">市场广度：站上MA20 71.2% / 当日上涨占比 49.0%（样本 5168 只）<br><span class="dim" style="white-space:normal">报告日 2026-12-17｜数据截止：未说明｜当日数据</span></span></div><div class="grow"><span class="gbadge">2组</span><span class="gbasis" style="white-space:normal">派生规则：E≥0.9→偏多0.60；0.45≤E&lt;0.9→中性0.55；E&lt;0.45→谨慎0.55；regime缺失→中性0.50。本日输入 E=0.5、regime=超跌下跌中、risk=49.25（后两项为调仓执行日锁定值）、样本 4991 只<br><span class="dim" style="white-space:normal">报告日 2026-12-17｜数据截止：未说明｜当日数据</span></span></div><div class="grow"><span class="gbadge">3组</span><span class="gbasis" style="white-space:normal">当日上报件不存在（daily_report_QD_2026-12-17.json 缺件）<br><span class="dim" style="white-space:normal">报告日 2026-12-17｜数据截止：未说明</span></span></div><div class="grow"><span class="gbadge">4组</span><span class="gbasis" style="white-space:normal">宽度口径：站上MA20占比 71.4%（5147只）；阈值60/40预注册；conf=|b-50%|×2；数据日 2026-12-17（as-of 2026-12-17）<br><span class="dim" style="white-space:normal">报告日 2026-12-17｜数据截止：未说明｜当日数据</span></span></div><div class="grow"><span class="gbadge">5组</span><span class="gbasis" style="white-space:normal">20日中位收益 +1.43%(n=2000)，站上MA20 69%；阈值±3% 机械判定<br><span class="dim" style="white-space:normal">报告日 2026-12-17｜数据截止：未说明｜当日数据</span></span></div>
+<hr style="border:0;border-top:1px dashed #1c2330">
+<pre style="white-space:pre-wrap;color:var(--dim);font-size:12px"># 每日实盘推荐卡（2026-12-17）· 生成 2026-12-17T19:30:03
+# 账户总额 30000 元 | 计划投入合计 0.00 | 组合最大亏损 0.00（0.00%）
+# 今日信号来源：2组、4组、5组、1组 / 缺失：3组
+# 📌 固定腿：510300 沪深300ETF（来源组 1组·非共识非推荐·每日无条件展示）｜ETF 独立档 0 只
+# 成本口径：实盘 25.2bp（5、000/席，万2.5含规费+最低5元下限）＋卖出印花税0.05%（ETF无印花税）
+# 单席资金口径待用户指示；单席&lt;4、000 时最低5元触发、须上调成本假设（25.2bp 是 5、000/席下的假设，低于此不成立）；模拟盘 30bp 假设不动
+# 仓位闸门：2组 QF-1.2（1组 的 C8 为空壳，不参与）
+# ⚠️ 本卡由 AI 生成，非投资建议；是否录入由用户自行决定
+# ✅ 达行业共识的买入推荐：22 只（需 ≥2 组选中同行业，2026-10-27 起本卡唯一『推荐』口径）
+# 👁 观察池：8 只（未达行业共识门槛，**不是推荐**，仅作跟踪候选）
+# 📥 各组提交候选票合计 30 条 → 去重后 30 只 ｜ 现有持仓展示 45 只（来源=picks，非推荐，不计共识票）
+# ── 市场研判（汇总 4 组 market_view，原样罗列不平均）──
+# 看多 1 组 / 看空 0 组 / 中性 3 组 / 未知 0 组
+#   · 1组: 中性｜置信度=0.5｜is_human=False
+#   · 2组: 中性｜置信度=0.55｜is_human=False（含 2组 QF-1.2 regime 闸门信号）
+#   · 4组: 看多｜置信度=0.43｜is_human=False
+#   · 5组: 中性｜置信度=0.57｜is_human=False
+# 热点板块（共识票行业分布 Top5）：电力设备(5)、机械设备(4)、通信(4)、基础化工(3)、计算机(2)
+# 风险等级：R4 · 中高风险
+# 仓位建议：本卡不预设资金数字；档位随共识强度（满档/半档/观察），以用户当前指示为准；实盘上限由 2组 QF-1.2 闸门提供
+# ⚠️ 诚实护栏：本卡所有信号均为 AI 推导『意向』，未产生任何真实成交；不写成交价、不只报喜、不包装成已建仓。
+# 执行口径：条件单到价仅推提醒，成交需用户手动确认；止损方向市价；跳空/跌停条件单可能不成交，由用户人工处理。
+# ── 逐票 data_gaps（止损有效性；仅透出上报件真实标注，不默认有止损）──
+#   （本次上报件未标注逐票「无有效止损（14天到期未续）」，不默认任何票有/无有效止损）
+# new_picks 覆盖：4/5 组已提供字段（其中 3 组当日有新增推荐、1 组当日新增 0 只）
+# ⚠️ 1 组未上报（无件）：3组</pre>
+<div>
+<h1>每日实盘推荐卡 · 2026-12-17</h1>
+<div class="sub">生成 2026-12-17T19:30:03 ｜ 账户 30000 元 ｜ 成本口径：实盘 25.2bp（含最低5元下限） ｜ 仓位闸门：2组 QF-1.2 ｜ ⚠️ 全部为 AI 意向，未成交</div>
+<div class="kpi">
+ <div><label>信号来源组</label><b>4/5</b></div>
+ <div><label>缺失组</label><b>3组</b></div>
+ <div><label>✅ 买入推荐（行业共识≥2组）</label><b>22</b><small>本卡唯一推荐口径</small></div>
+ <div><label>👁 观察池（未达行业共识）</label><b>8</b><small>非推荐，仅跟踪</small></div>
+</div>
+<div class="kpi">
+ <div><label>📥 各组提交候选票</label><b>30 条</b><small>去重后 30 只；不等于推荐数</small></div>
+ <div><label>现有持仓展示（来源=picks）</label><b>45 只</b><small>非推荐，不计共识票</small></div>
+ <div><label>已提供 new_picks 字段</label><b>4/5</b></div>
+ <div><label>未提供 new_picks 字段</label><b>0</b>
+   <small>无</small></div>
+</div>
+<div class="kpi">
+ <div><label>风险等级</label><b class="r4">R4</b><small>中高风险</small></div>
+ <div><label>市场研判</label><b>1多/0空/3中</b><small>原样汇总 4 组</small></div>
+ <div><label>热点板块</label><b>电力设备、机械设备、通信</b><small>共识票行业分布</small></div>
+ <div><label>仓位建议</label><b>不预设金额</b><small>档位随共识；上限归 2组 QF-1.2</small></div>
+</div>
+<div class="warn" style="margin-top:0">
+<b>市场研判（汇总 4 组 market_view，原样罗列不平均）：</b><br>
+看多 1 组 ／ 看空 0 组 ／ 中性 3 组 ／ 未知 0 组<br>
+1组: 中性｜置信度=0.5｜is_human=False<br>2组: 中性｜置信度=0.55｜is_human=False（含 2组 QF-1.2 regime 闸门信号）<br>4组: 看多｜置信度=0.43｜is_human=False<br>5组: 中性｜置信度=0.57｜is_human=False<br>
+<b>热点板块（共识票行业分布 Top5）：</b>电力设备(5)、机械设备(4)、通信(4)、基础化工(3)、计算机(2)<br>
+<b>风险等级：R4 · 中高风险</b>（R1低→R5高，定性不定量）<br>
+<b>仓位建议：</b>本卡不预设资金数字；档位随共识强度（满档/半档/观察），以用户当前指示为准；实盘上限由 2组 QF-1.2 闸门提供。<br>
+
+</div>
+<div class="warn" style="margin-top:0">
+<b>票源口径（2026-10-25 起）：</b>跨组共识票<b>只从 <code>new_picks</code> 取</b>；
+<code>picks</code>/<code>holdings</code> 是现有持仓展示，<b>不是推荐</b>，不参与计票。<br>
+
+new_picks 覆盖：4/5 组已提供字段（其中 3 组当日有新增推荐、1 组当日新增 0 只）<br>⚠️ 1 组未上报（无件）：3组
+</div>
+
+  <div class="card hold">
+    <div class="ch"><span class="code">510300</span>
+      <span class="nm">沪深300ETF</span>
+      <span class="badge">共识 N/A/5</span>
+      <span class="tag">固定腿（非共识非推荐）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>4.069</b><small>bfq</small></div>
+      <div><label>止损触发线</label><b class="grn">—</b></div>
+      <div><label>止盈价</label><b class="red">—</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：ETF豁免（无除权除息跳变风险口径，分红不影响 bfq 展示）</div>
+    <div class="meta">依据：A-1固定腿：510300 沪深300ETF 每日无条件展示（非共识非推荐）；价格源 kline_etf_510300_WB.csv(bfq, 2026-12-17 收盘)；is_human=True</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh603667</span>
+      <span class="nm">五洲新春</span>
+      <span class="badge">共识 3/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>64.310</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">57.879</b></div>
+      <div><label>止盈价</label><b class="red">73.957</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh603667(603667) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 49.49%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh688160</span>
+      <span class="nm">步科股份</span>
+      <span class="badge">共识 3/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>110.580</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">99.521</b></div>
+      <div><label>止盈价</label><b class="red">127.166</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh688160(688160) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 30.22%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz002017</span>
+      <span class="nm">东信和平</span>
+      <span class="badge">共识 3/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>16.780</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">15.102</b></div>
+      <div><label>止盈价</label><b class="red">19.297</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz002017(002017) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 49.82%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz300620</span>
+      <span class="nm">光库科技</span>
+      <span class="badge">共识 3/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>208.410</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">187.569</b></div>
+      <div><label>止盈价</label><b class="red">239.671</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz300620(300620) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 26.14%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh601728</span>
+      <span class="nm">中国电信</span>
+      <span class="badge">共识 3/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>6.930</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">6.240</b></div>
+      <div><label>止盈价</label><b class="red">8.320</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh601728(601728) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 91.3（100.0 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh688187</span>
+      <span class="nm">时代电气</span>
+      <span class="badge">共识 3/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>47.890</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">43.100</b></div>
+      <div><label>止盈价</label><b class="red">57.470</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh688187(688187) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 87.9（99.8 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz300442</span>
+      <span class="nm">润泽科技</span>
+      <span class="badge">共识 3/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>47.700</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">41.750</b></div>
+      <div><label>止盈价</label><b class="red">56.620</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz300442(300442) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -6.51%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh603800</span>
+      <span class="nm">洪田股份</span>
+      <span class="badge">共识 3/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>30.720</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">26.570</b></div>
+      <div><label>止盈价</label><b class="red">36.950</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh603800(603800) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -1.85%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz002472</span>
+      <span class="nm">双环传动</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>49.160</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">44.244</b></div>
+      <div><label>止盈价</label><b class="red">56.534</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz002472(002472) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 33.26%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz003021</span>
+      <span class="nm">兆威机电</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>109.000</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">98.100</b></div>
+      <div><label>止盈价</label><b class="red">125.350</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz003021(003021) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 41.6%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz300224</span>
+      <span class="nm">正海磁材</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>14.930</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">13.437</b></div>
+      <div><label>止盈价</label><b class="red">17.170</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz300224(300224) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 28.6%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz002364</span>
+      <span class="nm">中恒电气</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>27.460</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">24.714</b></div>
+      <div><label>止盈价</label><b class="red">31.579</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz002364(002364) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 24.93%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh600803</span>
+      <span class="nm">新奥股份</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>21.640</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">19.480</b></div>
+      <div><label>止盈价</label><b class="red">25.970</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh600803(600803) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 88.7（99.9 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz002984</span>
+      <span class="nm">森麒麟</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>14.800</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">13.320</b></div>
+      <div><label>止盈价</label><b class="red">17.760</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz002984(002984) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 88.3（99.8 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh601216</span>
+      <span class="nm">君正集团</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>4.940</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">4.450</b></div>
+      <div><label>止盈价</label><b class="red">5.930</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh601216(601216) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 87.3（99.8 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz002812</span>
+      <span class="nm">恩捷股份</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>41.880</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">38.320</b></div>
+      <div><label>止盈价</label><b class="red">47.220</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz002812(002812) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -4.97%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh688726</span>
+      <span class="nm">拉普拉斯</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>30.190</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">26.370</b></div>
+      <div><label>止盈价</label><b class="red">35.920</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh688726(688726) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -4.46%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh601615</span>
+      <span class="nm">明阳智能</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>7.120</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">6.590</b></div>
+      <div><label>止盈价</label><b class="red">7.910</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh601615(601615) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -4.43%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz000612</span>
+      <span class="nm">焦作万方</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>8.100</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">7.600</b></div>
+      <div><label>止盈价</label><b class="red">8.850</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz000612(000612) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -4.14%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh600063</span>
+      <span class="nm">皖维高新</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>4.300</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">4.020</b></div>
+      <div><label>止盈价</label><b class="red">4.710</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh600063(600063) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -3.8%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sz300727</span>
+      <span class="nm">润禾材料</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>20.600</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">18.520</b></div>
+      <div><label>止盈价</label><b class="red">23.720</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz300727(300727) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -3.42%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+  <div class="card buy">
+    <div class="ch"><span class="code">sh605090</span>
+      <span class="nm">九丰能源</span>
+      <span class="badge">共识 2/5</span>
+      <span class="tag">买入（行业共识≥2组·意向非成交）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>26.250</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">24.510</b></div>
+      <div><label>止盈价</label><b class="red">28.860</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh605090(605090) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -3.06%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+  <div class="card watch">
+    <div class="ch"><span class="code">sz002268</span>
+      <span class="nm">电科网安</span>
+      <span class="badge">共识 1/5</span>
+      <span class="tag">观察（未达行业共识·非推荐）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>26.020</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">23.418</b></div>
+      <div><label>止盈价</label><b class="red">29.923</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz002268(002268) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 109.67%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card watch">
+    <div class="ch"><span class="code">sz002212</span>
+      <span class="nm">天融信</span>
+      <span class="badge">共识 1/5</span>
+      <span class="tag">观察（未达行业共识·非推荐）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>7.090</b><small>裸价</small></div>
+      <div><label>止损触发线</label><b class="grn">6.381</b></div>
+      <div><label>止盈价</label><b class="red">8.154</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>1组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz002212(002212) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：V9 机械信号 6/6 腿全命中；20日涨幅 27.29%；is_human=1组:False；票源=1组:new_picks</div>
+  </div>
+  <div class="card watch">
+    <div class="ch"><span class="code">sh600415</span>
+      <span class="nm">小商品城</span>
+      <span class="badge">共识 1/5</span>
+      <span class="tag">观察（未达行业共识·非推荐）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>12.490</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">11.240</b></div>
+      <div><label>止盈价</label><b class="red">14.990</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh600415(600415) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 90.7（99.9 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card watch">
+    <div class="ch"><span class="code">sh601665</span>
+      <span class="nm">齐鲁银行</span>
+      <span class="badge">共识 1/5</span>
+      <span class="tag">观察（未达行业共识·非推荐）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>6.940</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">6.250</b></div>
+      <div><label>止盈价</label><b class="red">8.330</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh601665(601665) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 90.4（99.9 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card watch">
+    <div class="ch"><span class="code">sh601225</span>
+      <span class="nm">陕西煤业</span>
+      <span class="badge">共识 1/5</span>
+      <span class="tag">观察（未达行业共识·非推荐）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>29.200</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">26.280</b></div>
+      <div><label>止盈价</label><b class="red">35.040</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh601225(601225) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 89.5（99.9 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card watch">
+    <div class="ch"><span class="code">sz000088</span>
+      <span class="nm">盐田港</span>
+      <span class="badge">共识 1/5</span>
+      <span class="tag">观察（未达行业共识·非推荐）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>4.800</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">4.320</b></div>
+      <div><label>止盈价</label><b class="red">5.760</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz000088(000088) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 88.5（99.8 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card watch">
+    <div class="ch"><span class="code">sh600000</span>
+      <span class="nm">浦发银行</span>
+      <span class="badge">共识 1/5</span>
+      <span class="tag">观察（未达行业共识·非推荐）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>10.510</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">9.460</b></div>
+      <div><label>止盈价</label><b class="red">12.610</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>2组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sh600000(600000) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：QF-1.2 当日打分 88.4（99.8 分位），不在本批持仓；若今日新买按此排序；is_human=2组:False；票源=2组:new_picks</div>
+  </div>
+  <div class="card watch">
+    <div class="ch"><span class="code">sz002926</span>
+      <span class="nm">华西证券</span>
+      <span class="badge">共识 1/5</span>
+      <span class="tag">观察（未达行业共识·非推荐）</span></div>
+    <div class="grid">
+      <div><label>触发价</label><b>7.220</b><small>qfq</small></div>
+      <div><label>止损触发线</label><b class="grn">6.940</b></div>
+      <div><label>止盈价</label><b class="red">7.630</b></div>
+      <div><label>实际执行价</label><b>取不到（意向非成交，无实际执行）</b><small>意向非成交，无实际执行</small></div>
+      <div><label>股数/金额</label><b> / </b></div>
+      <div><label>本笔最大亏</label><b> 元</b><small>占账户 </small></div>
+      <div><label>来源组</label><b>5组</b></div>
+    </div>
+    <div class="meta">除权预警：部分未核实：sz002926(002926) 窗口 2026-12-17~2027-01-03 内无命中记录，且收录该 code 的源已陈旧（dividend_factor_WB.csv约34交易日），取不到、不推断；未查到 ≠ 已核实（源表非实时公告流）；⚠️ 窗口 2026-12-17~2027-01-03 中 2026-11-09 之后段超出最远收录范围(2026-11-09)，取不到、未核实；部分源陈旧：dividend_factor_WB.csv(mtime=2026-10-30, 距 2026-12-17 约 34 交易日, 已陈旧)</div>
+    <div class="meta">依据：steady档当日信号名单（未在持仓）｜20日动量 -2.56%｜本组排序键=反转升序；is_human=5组:False；票源=5组:new_picks</div>
+  </div>
+<div class="card watch"><div class="ch"><span class="tag">观察池（不买入）</span></div><ul><li><b>sz002268</b> 电科网安 — 行业共识 1/5 组（1组 选中同票），未达行业共识，不买入）</li><li><b>sz002212</b> 天融信 — 行业共识 1/5 组（1组 选中同票），未达行业共识，不买入）</li><li><b>sh600415</b> 小商品城 — 行业共识 1/5 组（2组 选中同票），未达行业共识，不买入）</li><li><b>sh601665</b> 齐鲁银行 — 行业共识 1/5 组（2组 选中同票），未达行业共识，不买入）</li><li><b>sh601225</b> 陕西煤业 — 行业共识 1/5 组（2组 选中同票），未达行业共识，不买入）</li><li><b>sz000088</b> 盐田港 — 行业共识 1/5 组（2组 选中同票），未达行业共识，不买入）</li><li><b>sh600000</b> 浦发银行 — 行业共识 1/5 组（2组 选中同票），未达行业共识，不买入）</li><li><b>sz002926</b> 华西证券 — 行业共识 1/5 组（5组 选中同票），未达行业共识，不买入）</li></ul></div>
+<div class="warn">
+⚠️ 本卡由 AI 基于五组公开信号汇总生成，<b>非投资建议</b>。是否录入条件单由用户自行决定。<br>
+共识规则（行业共识，2026-10-27 起）：≥2 组选中同行业 → 该行业个股进买入档（满档需≥3组同行业／半档=2组）；仅1组 → 观察池；0组 → 空卡。<br>
+阶段1 不使用净值加权（五组净值当前不可横比）。1组 的 C8 择时闸门为空壳，仓位判断归 2组 QF-1.2。<br>
+<!-- 2026-11-05 3组 只读发现（22:30 广播 §三）：CSV「有效期(天)」列恒 14＝1组 除权预警扫描窗口，非上报持有期，加表注防误读 -->
+注：CSV「有效期(天)」列＝<b>1组除权预警窗口，非上报持有期</b>（1组 除权预警扫描窗口 as_of 起 14 天+3 天缓冲，源 dividend_factor_WB.csv）；各组上报持有期以其上报件 horizon 字段为准（如 3组 horizon=20）。<br>
+<b>诚实护栏（三禁）：① 不写成交价（本卡所有价位均为信号参考/意向，非真实成交）；② 不只报喜（盈亏/未达共识均如实呈现）；③ 不包装成已建仓（全部为 AI 推导意向，未产生任何真实成交）。</b><br>
+<b>执行口径：</b>条件单到价仅推提醒，成交需用户手动确认；止损方向市价；跳空/跌停条件单可能不成交，由用户人工处理。<br>
+<b>成本口径边界：</b>实盘 25.2bp（5,000/席，万2.5含规费+最低5元下限）；单席资金口径待用户指示，单席&lt;4,000 时最低5元触发、须上调成本假设（25.2bp 是 5,000/席下的假设，低于此不成立）；模拟盘 30bp 假设不动。
+</div>
+<div class="warn">
+<b>逐票 data_gaps（止损有效性；仅透出上报件真实标注，不默认有止损）：</b><br>
+（本次上报件未标注逐票「无有效止损（14天到期未续）」，不默认任何票有/无有效止损）
+</div>
+</div>
+</details>
+
+<div class="riskfoot">⚠️ 风险提示：本卡由 AI 生成、非投资建议；所有信号均为意向，未产生任何真实成交；是否录入由用户自行决定。止盈止损触发线为机械参考位，跳空/跌停情形条件单可能不成交。</div>
+
+</div>
+<footer>页面构建时刻：2026-12-17 19:50（本地自动构建） ｜ 数据源：五组每日上报件与公共数据集，AI 生成仅供参考</footer>
+</body></html>
